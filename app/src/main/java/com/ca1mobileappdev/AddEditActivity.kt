@@ -1,10 +1,14 @@
 package com.ca1mobileappdev
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.ca1mobileappdev.models.AppData
 import com.ca1mobileappdev.models.RentalBusiness
@@ -16,66 +20,74 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var descriptionInput: EditText
     private lateinit var priceInput: EditText
     private lateinit var ratingInput: EditText
+    private lateinit var imagePreview: ImageView
 
+    private var selectedImageUri: Uri? = null
     private var editingId: Long? = null
+
+    // Must be registered before the activity is started, so it is a property
+    // rather than being created inside a click listener.
+    private val imagePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) {
+                // Keep access to the document URI for later use, when supported.
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: SecurityException) {
+                    // Some providers may not grant persistable access.
+                }
+
+                Timber.d("Image selected uri=$uri")
+                selectedImageUri = uri
+                imagePreview.setImageURI(uri)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_add_edit)
 
-        nameInput =
-            findViewById(R.id.nameInput)
+        nameInput = findViewById(R.id.nameInput)
+        descriptionInput = findViewById(R.id.descriptionInput)
+        priceInput = findViewById(R.id.priceInput)
+        ratingInput = findViewById(R.id.ratingInput)
+        imagePreview = findViewById(R.id.businessImage)
 
-        descriptionInput =
-            findViewById(R.id.descriptionInput)
+        findViewById<Button>(R.id.pickImageButton).setOnClickListener {
+            imagePicker.launch(arrayOf("image/*"))
+        }
 
-        priceInput =
-            findViewById(R.id.priceInput)
+        findViewById<Button>(R.id.saveButton).setOnClickListener {
+            saveBusiness()
+        }
 
-        ratingInput =
-            findViewById(R.id.ratingInput)
-
-        val saveButton =
-            findViewById<Button>(R.id.saveButton)
-
-        val cancelButton =
-            findViewById<Button>(R.id.cancelButton)
+        findViewById<Button>(R.id.cancelButton).setOnClickListener {
+            finish()
+        }
 
         editingId =
             intent.getLongExtra("id", -1L)
                 .takeIf { it != -1L }
 
-        if (editingId != null) {
-
+        val id = editingId
+        if (id != null) {
             findViewById<TextView>(R.id.formTitle)
-                .text = "Edit Business"
+                .setText(R.string.edit_business_title)
 
-            loadExistingBusiness(editingId!!)
-        }
-
-        saveButton.setOnClickListener {
-            saveBusiness()
-        }
-
-        cancelButton.setOnClickListener {
-            finish()
+            loadExistingBusiness(id)
         }
     }
 
     private fun loadExistingBusiness(id: Long) {
 
-        val business =
-            AppData.businesses.findOne(id)
+        val business = AppData.businesses.findOne(id)
 
         if (business == null) {
-
-            Toast.makeText(
-                this,
-                "Business not found",
-                Toast.LENGTH_SHORT
-            ).show()
-
+            Toast.makeText(this, "Business not found", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -84,77 +96,63 @@ class AddEditActivity : AppCompatActivity() {
         descriptionInput.setText(business.description)
         priceInput.setText(business.pricePerDay.toString())
         ratingInput.setText(business.rating.toString())
+
+        // Restore the saved image, or show a placeholder if there isn't one.
+        selectedImageUri = business.imageUri?.let { Uri.parse(it) }
+
+        if (selectedImageUri != null) {
+            imagePreview.setImageURI(selectedImageUri)
+        } else {
+            imagePreview.setImageResource(android.R.drawable.ic_menu_gallery)
+        }
     }
 
     private fun saveBusiness() {
 
-        val name =
-            nameInput.text.toString().trim()
-
-        val description =
-            descriptionInput.text.toString().trim()
-
-        if (name.isEmpty()) {
-            nameInput.error = "Name is required"
-            return
-        }
-
-        val price =
-            priceInput.text.toString().toDoubleOrNull()
-
+        // Number fields must parse before the model can validate them.
+        val price = priceInput.text.toString().toDoubleOrNull()
         if (price == null) {
             priceInput.error = "Enter a valid number"
             return
         }
 
-        val rating =
-            ratingInput.text.toString().toDoubleOrNull()
-
+        val rating = ratingInput.text.toString().toDoubleOrNull()
         if (rating == null) {
             ratingInput.error = "Enter a valid number"
             return
         }
 
-        if (editingId == null) {
-
+        try {
             val business = RentalBusiness(
-                name = name,
-                description = description,
+                id = editingId ?: 0L,
+                name = nameInput.text.toString().trim(),
+                description = descriptionInput.text.toString().trim(),
                 pricePerDay = price,
-                rating = rating
+                rating = rating,
+                imageUri = selectedImageUri?.toString()
             )
 
-            Timber.d("Creating business name=${business.name}")
+            business.validate()
 
-            AppData.businesses.create(business)
+            if (editingId == null) {
+                Timber.d("Creating business name=${business.name}")
+                AppData.businesses.create(business)
+                Toast.makeText(this, "Business added", Toast.LENGTH_SHORT).show()
+            } else {
+                Timber.d("Updating business id=${business.id}, name=${business.name}")
+                AppData.businesses.update(business)
+                Toast.makeText(this, "Business updated", Toast.LENGTH_SHORT).show()
+            }
 
+            finish()
+
+        } catch (e: IllegalArgumentException) {
+            Timber.w("Validation failed: ${e.message}")
             Toast.makeText(
                 this,
-                "Business added",
-                Toast.LENGTH_SHORT
-            ).show()
-
-        } else {
-
-            val business = RentalBusiness(
-                id = editingId!!,
-                name = name,
-                description = description,
-                pricePerDay = price,
-                rating = rating
-            )
-
-            Timber.d("Updating business id=${business.id}, name=${business.name}")
-
-            AppData.businesses.update(business)
-
-            Toast.makeText(
-                this,
-                "Business updated",
-                Toast.LENGTH_SHORT
+                e.message ?: "Please check the entered values.",
+                Toast.LENGTH_LONG
             ).show()
         }
-
-        finish()
     }
 }

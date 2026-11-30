@@ -1,3 +1,16 @@
 <resources>
-    <string name="app_name">CA1MobileAppDev</string>
+    <string name="app_name">Car Rental</string>
+
+    <!-- Add / Edit screen -->
+    <string name="add_business_title">Add Business</string>
+    <string name="edit_business_title">Edit Business</string>
+    <string name="business_image_description">Business image</string>
+    <string name="business_photo_description">Business photo</string>
+    <string name="choose_image">Choose image</string>
+    <string name="hint_business_name">Business name</string>
+    <string name="hint_description">City / notes</string>
+    <string name="hint_price">Price per day (€)</string>
+    <string name="hint_rating">Rating (0–5)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>

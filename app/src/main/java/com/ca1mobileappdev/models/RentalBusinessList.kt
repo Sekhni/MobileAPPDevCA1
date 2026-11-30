@@ -11,17 +11,21 @@ class RentalBusinessList {
     }
 
     fun create(business: RentalBusiness) {
+        business.validate()
         business.id = lastId.incrementAndGet()
         businesses.add(business)
     }
 
     fun update(business: RentalBusiness): Boolean {
+        business.validate()
+
         val foundBusiness = findOne(business.id)
         return if (foundBusiness != null) {
             foundBusiness.name = business.name
             foundBusiness.description = business.description
             foundBusiness.pricePerDay = business.pricePerDay
             foundBusiness.rating = business.rating
+            foundBusiness.imageUri = business.imageUri
             true
         } else {
             false

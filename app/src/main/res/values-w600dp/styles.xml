@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wide screens (tablets, foldables, landscape): keep the form a readable
+         width and centred, so text fields stay under 488dp and buttons under 320dp. -->
+    <style name="FormContainer">
+        <item name="android:layout_width">488dp</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+    </style>
+
+    <style name="FormButton" parent="Widget.AppCompat.Button">
+        <item name="android:layout_width">320dp</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+    </style>
+</resources>

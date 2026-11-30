@@ -1,8 +1,10 @@
 package com.ca1mobileappdev
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.ca1mobileappdev.models.RentalBusiness
@@ -23,6 +25,9 @@ class BusinessAdapter(
 
         val detailsText: TextView =
             itemView.findViewById(R.id.detailsText)
+
+        val businessImage: ImageView =
+            itemView.findViewById(R.id.businessImage)
     }
 
     override fun onCreateViewHolder(
@@ -55,6 +60,16 @@ class BusinessAdapter(
 
         holder.detailsText.text =
             "Price: ${business.pricePerDay}, Rating: ${business.rating}"
+
+        val imageUri = business.imageUri?.let { Uri.parse(it) }
+
+        if (imageUri != null) {
+            holder.businessImage.setImageURI(imageUri)
+        } else {
+            holder.businessImage.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
+        }
 
         holder.itemView.setOnClickListener {
             listener.onBusinessClick(business)

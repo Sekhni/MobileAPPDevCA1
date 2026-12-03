@@ -21,9 +21,13 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var priceInput: EditText
     private lateinit var ratingInput: EditText
     private lateinit var imagePreview: ImageView
+    private lateinit var xInput: EditText
+    private lateinit var yInput: EditText
 
     private var selectedImageUri: Uri? = null
     private var editingId: Long? = null
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
 
     // Must be registered before the activity is started, so it is a property
     // rather than being created inside a click listener.
@@ -56,9 +60,35 @@ class AddEditActivity : AppCompatActivity() {
         priceInput = findViewById(R.id.priceInput)
         ratingInput = findViewById(R.id.ratingInput)
         imagePreview = findViewById(R.id.businessImage)
+        xInput = findViewById(R.id.xInput)
+        yInput = findViewById(R.id.yInput)
 
         findViewById<Button>(R.id.pickImageButton).setOnClickListener {
             imagePicker.launch(arrayOf("image/*"))
+        }
+
+        val mapPicker =
+            registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == RESULT_OK) {
+                    val data = result.data ?: return@registerForActivityResult
+                    selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                    selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+
+                    selectedLatitude?.let {
+                        xInput.setText(it.toString())
+                    }
+
+                    selectedLongitude?.let {
+                        yInput.setText(it.toString())
+                    }
+                }
+            }
+
+        findViewById<Button>(R.id.buttonLoc).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+            mapPicker.launch(intent)
         }
 
         findViewById<Button>(R.id.saveButton).setOnClickListener {
@@ -96,6 +126,8 @@ class AddEditActivity : AppCompatActivity() {
         descriptionInput.setText(business.description)
         priceInput.setText(business.pricePerDay.toString())
         ratingInput.setText(business.rating.toString())
+        xInput.setText(business.x.toString())
+        yInput.setText(business.y.toString())
 
         // Restore the saved image, or show a placeholder if there isn't one.
         selectedImageUri = business.imageUri?.let { Uri.parse(it) }
@@ -129,7 +161,9 @@ class AddEditActivity : AppCompatActivity() {
                 description = descriptionInput.text.toString().trim(),
                 pricePerDay = price,
                 rating = rating,
-                imageUri = selectedImageUri?.toString()
+                imageUri = selectedImageUri?.toString(),
+                x = xInput.text.toString().toDoubleOrNull() ?: 0.0,
+                y = yInput.text.toString().toDoubleOrNull() ?: 0.0
             )
 
             business.validate()

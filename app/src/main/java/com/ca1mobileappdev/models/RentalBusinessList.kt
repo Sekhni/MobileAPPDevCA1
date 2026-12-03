@@ -26,6 +26,8 @@ class RentalBusinessList {
             foundBusiness.pricePerDay = business.pricePerDay
             foundBusiness.rating = business.rating
             foundBusiness.imageUri = business.imageUri
+            foundBusiness.x = business.x
+            foundBusiness.y = business.y
             true
         } else {
             false

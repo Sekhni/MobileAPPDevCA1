@@ -6,7 +6,9 @@ data class RentalBusiness(
     var description: String = "",
     var pricePerDay: Double = 0.0,
     var rating: Double = 0.0,
-    var imageUri: String? = null
+    var imageUri: String? = null,
+    var x: Double = 0.0,
+    var y: Double = 0.0
 ) {
     // Called when saving rather than in init, so the form can be built while
     // the user is still entering values. isFinite() rejects NaN and infinity.

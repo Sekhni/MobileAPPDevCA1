@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import com.ca1mobileappdev.models.AppData
 import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
@@ -22,5 +23,7 @@ class MainActivity : AppCompatActivity() {
         addBusinessButton.setOnClickListener {
             startActivity(Intent(this, AddEditActivity::class.java))
         }
+
+        AppData.initialize(this)
     }
 }

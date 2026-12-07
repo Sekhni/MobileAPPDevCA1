@@ -34,4 +34,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="View Map" />
+
+    <Button
+        android:id="@+id/nightModeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Toggle Night Mode" />
 </LinearLayout>

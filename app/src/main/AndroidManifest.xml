@@ -23,6 +23,9 @@
         <activity
             android:name=".MapPickerActivity"
             android:exported="false" />
+        <activity
+            android:name=".MapListActivity"
+            android:exported="false" />
 
         <activity
             android:name=".MainActivity"

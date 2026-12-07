@@ -15,6 +15,7 @@ class MainActivity : AppCompatActivity() {
 
         val viewBusinessesButton = findViewById<Button>(R.id.viewBusinessesButton)
         val addBusinessButton = findViewById<Button>(R.id.addBusinessButton)
+        val mapListButton = findViewById<Button>(R.id.mapListButton)
 
         viewBusinessesButton.setOnClickListener {
             startActivity(Intent(this, BusinessListActivity::class.java))
@@ -22,6 +23,10 @@ class MainActivity : AppCompatActivity() {
 
         addBusinessButton.setOnClickListener {
             startActivity(Intent(this, AddEditActivity::class.java))
+        }
+
+        mapListButton.setOnClickListener {
+            startActivity(Intent(this, MapListActivity::class.java))
         }
 
         AppData.initialize(this)
